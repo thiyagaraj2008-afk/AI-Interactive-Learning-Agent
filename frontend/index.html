@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your personal AI-powered interactive learning companion.">
+    <title>AI Interactive Learning Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="brand">
+            <h1>AI Interactive Learning Agent</h1>
+            <p>Your Personal AI Learning Companion</p>
+        </div>
+    </header>
+
+    <main id="app">
+        <section class="welcome-section">
+            <h2>Welcome to Interactive Learning</h2>
+            <p>Learn, explore and develop new skills with your AI learning companion.</p>
+        </section>
+
+        <nav class="mode-selector" aria-label="Learning modes">
+            <button data-mode="both">Avatar + Chatbot</button>
+            <button data-mode="chat">Chatbot Only</button>
+            <button data-mode="avatar">Avatar Only</button>
+            <button data-mode="voice">Voice Conversation</button>
+        </nav>
+
+        <section class="learning-workspace">
+            <div id="avatar-panel" class="avatar-panel">
+                <h2>AI Learning Tutor</h2>
+                <div class="avatar-placeholder">
+                    Your AI avatar will appear here.
+                </div>
+            </div>
+
+            <div id="chat-panel" class="chat-panel">
+                <h2>Chat Conversation</h2>
+                <div id="chat-messages" aria-live="polite">
+                    <p class="assistant-message">
+                        Hello! How can I help you learn today?
+                    </p>
+                </div>
+
+                <form id="chat-form">
+                    <input
+                        id="message-input"
+                        type="text"
+                        placeholder="Type your question..."
+                        aria-label="Your question"
+                        autocomplete="off"
+                    >
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
