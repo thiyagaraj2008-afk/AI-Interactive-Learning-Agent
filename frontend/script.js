@@ -1,4 +1,7 @@
 
+const WORKER_URL =
+    "https://ai-interactive-learning-agent.thiyagaraj2008.workers.dev";
+
 const avatarPanel = document.getElementById("avatar-panel");
 const chatPanel = document.getElementById("chat-panel");
 const modeButtons = document.querySelectorAll("[data-mode]");
@@ -7,77 +10,156 @@ const messageInput = document.getElementById("message-input");
 const chatMessages = document.getElementById("chat-messages");
 
 let currentMode = "both";
-
-// Avatar audio control.
-// A real avatar audio stream will be connected later.
 let avatarAudioEnabled = true;
+let isWaitingForAI = false;
 
+// Keep the conversation shared across all modes.
+const conversationHistory = [
+    {
+        role: "assistant",
+        content: "Hello! How can I help you learn today?"
+    }
+];
+
+// Audio integration will be connected when the avatar service is added.
 function stopAvatarAudio() {
     avatarAudioEnabled = false;
 
-    // The actual LiveAvatar audio stream will be
-    // stopped here when avatar integration is added.
+    // Actual avatar stream stopping will be implemented
+    // when the LiveAvatar integration is connected.
 }
 
 function setAvatarAudioEnabled(enabled) {
     avatarAudioEnabled = enabled;
 }
 
+function addMessage(text, sender) {
+    const message = document.createElement("div");
+
+    message.className =
+        sender === "user" ? "user-message" : "assistant-message";
+
+    message.textContent = text;
+
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    return message;
+}
+
+// Switch between the four operating modes.
 function switchMode(mode) {
     currentMode = mode;
 
-    // Stop avatar audio immediately in Chatbot Only mode.
     if (mode === "chat") {
         stopAvatarAudio();
     } else {
         setAvatarAudioEnabled(true);
     }
 
-    // Control panel visibility.
     avatarPanel.hidden = mode === "chat";
     chatPanel.hidden = mode === "avatar";
 
-    // Update selected mode button.
     modeButtons.forEach(button => {
-        const selected = button.dataset.mode === mode;
+        const isActive = button.dataset.mode === mode;
 
-        button.classList.toggle("active", selected);
-        button.setAttribute("aria-pressed", String(selected));
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
     });
 }
 
-// Connect the four mode buttons.
+// Connect to the Cloudflare Worker and OpenRouter.
+async function sendMessage(message) {
+    if (isWaitingForAI) return;
+
+    isWaitingForAI = true;
+
+    const loadingMessage = addMessage(
+        "Thinking... Please wait.",
+        "assistant"
+    );
+
+    if (messageInput) {
+        messageInput.disabled = true;
+    }
+
+    try {
+        conversationHistory.push({
+            role: "user",
+            content: message
+        });
+
+        const response = await fetch(`${WORKER_URL}/api/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                messages: conversationHistory.slice(-12)
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.reply) {
+            throw new Error(
+                data.error || "The AI could not generate a response."
+            );
+        }
+
+        loadingMessage.remove();
+
+        addMessage(data.reply, "assistant");
+
+        conversationHistory.push({
+            role: "assistant",
+            content: data.reply
+        });
+
+    } catch (error) {
+        loadingMessage.remove();
+
+        console.error("AI connection error:", error);
+
+        addMessage(
+            "Sorry, I couldn't connect to the AI service. Please try again. " +
+            error.message,
+            "assistant"
+        );
+
+    } finally {
+        isWaitingForAI = false;
+
+        if (messageInput) {
+            messageInput.disabled = false;
+            messageInput.focus();
+        }
+    }
+}
+
+// Handle chatbot messages.
+if (chatForm) {
+    chatForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message || isWaitingForAI) return;
+
+        addMessage(message, "user");
+
+        messageInput.value = "";
+
+        await sendMessage(message);
+    });
+}
+
+// Handle mode selection.
 modeButtons.forEach(button => {
     button.addEventListener("click", () => {
         switchMode(button.dataset.mode);
     });
 });
-
-// Handle learner messages.
-chatForm.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const message = messageInput.value.trim();
-
-    if (!message) return;
-
-    addMessage(message, "user-message");
-
-    messageInput.value = "";
-
-    // AI connection will be implemented in a later step.
-    console.log("Learner message:", message);
-});
-
-function addMessage(message, className) {
-    const messageElement = document.createElement("p");
-
-    messageElement.className = className;
-    messageElement.textContent = message;
-
-    chatMessages.appendChild(messageElement);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
 
 // Start in Avatar + Chatbot mode.
 switchMode("both");
