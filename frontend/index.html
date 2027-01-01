@@ -31,6 +31,7 @@
         </nav>
 
         <section class="learning-workspace">
+
             <div id="avatar-panel" class="avatar-panel">
                 <h2>AI Learning Tutor</h2>
                 <div class="avatar-placeholder">
@@ -39,7 +40,14 @@
             </div>
 
             <div id="chat-panel" class="chat-panel">
-                <h2>Chat Conversation</h2>
+
+                <div class="chat-toolbar">
+                    <h2>Chat Conversation</h2>
+                    <button type="button" id="clear-chat">
+                        Clear Conversation
+                    </button>
+                </div>
+
                 <div id="chat-messages" aria-live="polite">
                     <p class="assistant-message">
                         Hello! How can I help you learn today?
@@ -56,6 +64,7 @@
                     >
                     <button type="submit">Send</button>
                 </form>
+
             </div>
         </section>
     </main>
